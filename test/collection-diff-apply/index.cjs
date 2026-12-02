@@ -410,3 +410,47 @@ test('detects prototype pollution', function(t) {
   t.deepEqual(diff, originalDiff);
   t.end();
 });
+
+test('returns the original root after changing a nested array', function(t) {
+  var obj = {a: [1, 2, 3, 4, 5]};
+  var changes = [
+    {op: 'remove', path: ['a', 4]},
+    {op: 'remove', path: ['a', 3]},
+    {op: 'replace', path: ['a', 2], value: 5},
+  ];
+  t.equal(diffApply(obj, changes), obj);
+  t.deepEqual(obj, {a: [1, 2, 5]});
+  t.end();
+});
+
+test('returns the original root after changing a nested object', function(t) {
+  var obj = {a: {b: 1}};
+  t.equal(diffApply(obj, [{op: 'replace', path: ['a', 'b'], value: 2}]), obj);
+  t.deepEqual(obj, {a: {b: 2}});
+  t.end();
+});
+
+test('returns the original root array after changing a nested object', function(t) {
+  var obj = [{a: 1}];
+  t.equal(diffApply(obj, [{op: 'replace', path: [0, 'a'], value: 2}]), obj);
+  t.deepEqual(obj, [{a: 2}]);
+  t.end();
+});
+
+test('returns the original root when the patch is empty', function(t) {
+  var obj = {};
+  var arr = [];
+  t.equal(diffApply(obj, []), obj);
+  t.equal(diffApply(arr, []), arr);
+  t.deepEqual(obj, {});
+  t.deepEqual(arr, []);
+  t.end();
+});
+
+test('returns the original root with converted nested paths', function(t) {
+  var obj = {a: {b: 1}};
+  t.equal(diffApply(obj, [{op: 'replace', path: '/a/b', value: 2}],
+    jsonPatchPathConverter), obj);
+  t.deepEqual(obj, {a: {b: 2}});
+  t.end();
+});
