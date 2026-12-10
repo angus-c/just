@@ -15,8 +15,8 @@ function range(start, stop, step) {
   if (stop != null && typeof stop != 'number') {
     throw new Error('stop must be a number or null');
   }
-  if (step != null && typeof step != 'number') {
-    throw new Error('step must be a number or null');
+  if (step != null && (typeof step != 'number' || step == 0)) {
+    throw new Error('step must be a non-zero number or null');
   }
   if (stop == null) {
     stop = start || 0;
