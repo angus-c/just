@@ -57,3 +57,11 @@ test('throws if any argument is not null/undefined or number', function(t) {
   });
   t.end();
 });
+
+test('throws if step cannot reach stop', function(t) {
+  t.plan(3);
+  t.throws(function() { range(0, 5, 0); });
+  t.throws(function() { range(0, 5, -1); });
+  t.throws(function() { range(5, 0, 1); });
+  t.end();
+});
