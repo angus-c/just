@@ -25,6 +25,12 @@ function range(start, stop, step) {
   if (step == null) {
     step = stop > start ? 1 : -1;
   }
+  if (step === 0) {
+    throw new Error('step must not be zero');
+  }
+  if ((start < stop && step < 0) || (start > stop && step > 0)) {
+    throw new Error('step must move from start toward stop');
+  }
   var toReturn = [];
   var increasing = start < stop; //← here’s the change
   for (; increasing ? start < stop : start > stop; start += step) {
