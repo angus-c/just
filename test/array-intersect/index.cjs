@@ -55,3 +55,12 @@ test("throws if first two arguments aren't arrays", function(t) {
   });
   t.end();
 });
+
+test('does not coerce values of different types', function(t) {
+  t.plan(4);
+  t.deepEqual(intersect([1], ['1']), []);
+  t.deepEqual(intersect([{}], [{}]), []);
+  t.deepEqual(intersect(['__proto__'], ['__proto__']), ['__proto__']);
+  t.deepEqual(intersect([NaN, NaN], [NaN]), [NaN]);
+  t.end();
+});

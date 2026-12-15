@@ -11,30 +11,18 @@ function intersect(arr1, arr2) {
   }
 
   var result = [];
-  var set = convertArrayToSet(arr2);
-  var memo = {};
+  var set = new Set(arr2);
+  var memo = new Set();
 
   for (var i = 0; i < arr1.length; i++) {
     var item = arr1[i];
 
-    if (set.hasOwnProperty(item) && !memo.hasOwnProperty(item)) {
+    if (set.has(item) && !memo.has(item)) {
       result.push(item);
-      memo[item] = true;
+      memo.add(item);
     }
   }
 
   return result;
 }
 
-function convertArrayToSet(arr) {
-  var output = {};
-
-  for (var i = 0; i < arr.length; i++) {
-    var item = arr[i];
-    if (!output.hasOwnProperty(item)) {
-      output[item] = true;
-    }
-  }
-
-  return output;
-}
