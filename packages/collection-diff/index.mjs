@@ -191,7 +191,13 @@ function diff(obj1, obj2, pathConverter) {
 }
 
 function jsonPatchPathConverter(arrayPath) {
-  return [''].concat(arrayPath).join('/');
+  var result = '';
+  for (var i = 0; i < arrayPath.length; i++) {
+    // escape ~ and / per RFC 6901 section 3
+    result +=
+      '/' + String(arrayPath[i]).replace(/~/g, '~0').replace(/\//g, '~1');
+  }
+  return result;
 }
 
 function differentTypes(a, b) {

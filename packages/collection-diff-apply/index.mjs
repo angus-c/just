@@ -145,7 +145,12 @@ function transformPath(pathConverter, thisPath) {
 }
 
 function jsonPatchPathConverter(stringPath) {
-  return stringPath.split('/').slice(1);
+  var parts = stringPath.split('/').slice(1);
+  for (var i = 0; i < parts.length; i++) {
+    // unescape per RFC 6901 section 4: ~1 first, then ~0
+    parts[i] = parts[i].replace(/~1/g, '/').replace(/~0/g, '~');
+  }
+  return parts;
 }
 
 function prototypeCheck(prop) {

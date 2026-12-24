@@ -1017,3 +1017,26 @@ test('invalid inputs', function(t) {
     );
   });
 });
+
+test('jsPatchStandard escapes / and ~ in keys', function(t) {
+  t.plan(3);
+
+  var obj1 = {files: {}};
+  var obj2 = {files: {'src/index.js': 1, 'a~b': 2, '~1': 3, '~/': 4}};
+  var result = diff(obj1, obj2, jsonPatchPathConverter);
+  t.ok(
+    compare(result, [
+      {op: 'add', path: '/files/src~1index.js', value: 1},
+      {op: 'add', path: '/files/a~0b', value: 2},
+      {op: 'add', path: '/files/~01', value: 3},
+      {op: 'add', path: '/files/~0~1', value: 4},
+    ])
+  );
+
+  // the escaped paths round-trip through just-diff-apply
+  var obj3 = {files: {}};
+  diffApply(obj3, result, jsonPatchApplier);
+  t.deepEqual(obj3, obj2);
+
+  t.equal(jsonPatchPathConverter([]), '');
+});
