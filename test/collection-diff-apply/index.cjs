@@ -410,3 +410,23 @@ test('detects prototype pollution', function(t) {
   t.deepEqual(diff, originalDiff);
   t.end();
 });
+
+test('js patch standard unescapes ~1 and ~0 in keys', function(t) {
+  t.plan(2);
+  var obj = {files: {'src/index.js': 1, 'a~b': 2, '~1': 3}};
+  diffApply(
+    obj,
+    [
+      {op: 'replace', path: '/files/src~1index.js', value: 10},
+      {op: 'replace', path: '/files/a~0b', value: 20},
+      // ~01 is the escaped form of the literal key '~1'
+      {op: 'replace', path: '/files/~01', value: 30},
+      {op: 'add', path: '/files/new~0~1key', value: 40},
+    ],
+    jsonPatchPathConverter
+  );
+  t.deepEqual(obj, {
+    files: {'src/index.js': 10, 'a~b': 20, '~1': 30, 'new~/key': 40},
+  });
+  t.deepEqual(jsonPatchPathConverter(''), []);
+});
