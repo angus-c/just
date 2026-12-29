@@ -1017,3 +1017,21 @@ test('invalid inputs', function(t) {
     );
   });
 });
+
+test('jsonPatchPathConverter escapes ~ and / in keys', function(t) {
+  t.plan(2);
+
+  var a = {files: {}};
+  var b = {files: {'src/index.js': 1, 'a~b': 2}};
+  var thisDiff = diff(a, b, jsonPatchPathConverter);
+  t.ok(
+    compare(thisDiff, [
+      {op: 'add', path: '/files/src~1index.js', value: 1},
+      {op: 'add', path: '/files/a~0b', value: 2},
+    ])
+  );
+
+  var target = {files: {}};
+  diffApply(target, thisDiff, jsonPatchApplier);
+  t.ok(compare(target, b));
+});

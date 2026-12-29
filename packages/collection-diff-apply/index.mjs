@@ -145,7 +145,10 @@ function transformPath(pathConverter, thisPath) {
 }
 
 function jsonPatchPathConverter(stringPath) {
-  return stringPath.split('/').slice(1);
+  return stringPath.split('/').slice(1).map(function(key) {
+    // RFC 6901: unescape ~1 as / first, then ~0 as ~
+    return key.replace(/~1/g, '/').replace(/~0/g, '~');
+  });
 }
 
 function prototypeCheck(prop) {
