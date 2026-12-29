@@ -196,7 +196,12 @@ function diff(obj1, obj2, pathConverter) {
 }
 
 function jsonPatchPathConverter(arrayPath) {
-  return [''].concat(arrayPath).join('/');
+  return [''].concat(
+    arrayPath.map(function(key) {
+      // RFC 6901: escape ~ as ~0 first, then / as ~1
+      return String(key).replace(/~/g, '~0').replace(/\//g, '~1');
+    })
+  ).join('/');
 }
 
 function differentTypes(a, b) {
