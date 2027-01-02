@@ -56,6 +56,18 @@ diffApply(arr1, []);
 diffApply(obj1, objOps, jsonPatchPathConverter);
 diffApply(arr1, arrOps, jsonPatchPathConverter);
 
+// JSON Patch string paths, as produced by just-diff's
+// jsonPatchPathConverter, together with a path converter
+diffApply(
+  obj1,
+  [
+    { op: "replace", path: "/a", value: 10 },
+    { op: "remove", path: "/b" },
+    { op: "move", path: "/e", from: "/c/d" }
+  ],
+  jsonPatchPathConverter
+);
+
 // not OK
 // @ts-expect-error
 diffApply(obj1);
@@ -83,6 +95,10 @@ diffApply(obj1, [{ op: "delete", path: ["a"] }], jsonPatchPathConverter);
 diffApply(obj1, "a", jsonPatchPathConverter);
 // @ts-expect-error
 diffApply(obj1, ["a", "b", "c"], jsonPatchPathConverter);
+
+// string paths need a path converter
+// @ts-expect-error
+diffApply(obj1, [{ op: "replace", path: "/a", value: 10 }]);
 
 // @ts-expect-error
 diff("a", jsonPatchPathConverter);
